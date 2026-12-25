@@ -93,9 +93,23 @@
       const logo = `<a class="brand" href="#" aria-label="Sathshopsy home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 9.5h14l-1.1 10H6.1L5 9.5Z" fill="currentColor"/><path d="M9 10V7.2a3 3 0 0 1 6 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9.3 14.2h5.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></span><span>Sath<em>shopsy</em></span></a>`;
       const money = (value) => "₹" + Number(value).toLocaleString("en-IN");
       const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      const categoryPhotos = {
+        "Furniture": "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c",
+        "Books": "https://images.unsplash.com/photo-1544947950-fa07a98d237f",
+        "Cosmetics": "https://images.unsplash.com/photo-1596462502278-27bfdc403348",
+        "Fashion": "https://images.unsplash.com/photo-1521572163474-6864f9cf17d6",
+        "Kitchen Utensils": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085",
+        "Electronics": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e",
+        "Home Decor": "https://images.unsplash.com/photo-1618220179428-22790b461013",
+        "Toys": "https://images.unsplash.com/photo-1559454403-b8fb88521f11",
+        "Sports": "https://images.unsplash.com/photo-1592432678016-e910b452f9a2",
+        "Grocery": "https://images.unsplash.com/photo-1542838132-92c53300491e",
+        "Accessories": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62",
+        "Stationery": "https://images.unsplash.com/photo-1455390582262-044cdead277a"
+      };
       const productArt = (product) => {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220"><defs><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2b243a" flood-opacity=".12"/></filter></defs><circle cx="110" cy="116" r="71" fill="#ffffff" fill-opacity=".72"/><text x="110" y="130" text-anchor="middle" dominant-baseline="middle" font-size="94" filter="url(#s)">${product.emoji}</text><circle cx="167" cy="57" r="8" fill="#ffd84d"/><circle cx="55" cy="163" r="5" fill="#bdaaf1"/></svg>`;
-        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        const photo = categoryPhotos[product.category];
+        return photo ? `${photo}?auto=format&fit=crop&w=600&q=88` : "";
       };
       const cartCount = () => Object.values(state.cart).reduce((sum, quantity) => sum + Number(quantity || 0), 0);
       const productById = (id) => products.find((product) => product.id === id);
@@ -252,7 +266,8 @@
             <div class="product-visual" data-detail="${product.id}" style="--art-bg:${product.tone}">
               <span class="discount-tag">${discount}% off</span>
               <button type="button" class="heart-button ${saved ? "is-saved" : ""}" data-wishlist="${product.id}" aria-label="${saved ? "Remove from" : "Add to"} wishlist">${icon("heart")}</button>
-              <img src="${productArt(product)}" alt="${escapeHtml(product.name)}" loading="lazy">
+              <span class="photo-fallback" aria-hidden="true">${product.emoji}</span>
+              <img src="${productArt(product)}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.style.display='none'">
             </div>
             <div class="product-info">
               <p class="product-category">${escapeHtml(product.category)}</p>
@@ -383,7 +398,7 @@
               const product = productById(id);
               if (!product) return "";
               return `<div class="cart-item">
-                <div class="cart-thumb" style="--art-bg:${product.tone}"><img src="${productArt(product)}" alt=""></div>
+                <div class="cart-thumb" style="--art-bg:${product.tone}"><span class="photo-fallback" aria-hidden="true">${product.emoji}</span><img src="${productArt(product)}" alt="" onerror="this.style.display='none'"></div>
                 <div><p class="cart-item-name">${escapeHtml(product.name)}</p><span class="cart-item-price">${money(product.price)} each</span><br><span class="quantity-control"><button type="button" data-quantity="${id}" data-delta="-1" aria-label="Decrease quantity">−</button><span>${quantity}</span><button type="button" data-quantity="${id}" data-delta="1" aria-label="Increase quantity">+</button></span><button type="button" class="remove-button" data-remove="${id}">Remove</button></div>
                 <strong style="font-size:12px">${money(product.price * quantity)}</strong>
               </div>`;
@@ -423,7 +438,7 @@
         layer.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(product.name)}">
           <div class="modal-head"><h2>Product details</h2><button class="close-button" data-close aria-label="Close details">×</button></div>
           <div class="modal-body"><div class="detail-product">
-            <div class="detail-image" style="--art-bg:${product.tone}"><img src="${productArt(product)}" alt="${escapeHtml(product.name)}"></div>
+            <div class="detail-image" style="--art-bg:${product.tone}"><span class="photo-fallback" aria-hidden="true">${product.emoji}</span><img src="${productArt(product)}" alt="${escapeHtml(product.name)}" onerror="this.style.display='none'"></div>
             <div class="detail-copy"><p class="product-category">${escapeHtml(product.category)}</p><h3>${escapeHtml(product.name)}</h3><div class="rating">★ <span>${product.rating}</span><span>· 128 reviews</span></div><div class="price-row"><span class="price">${money(product.price)}</span><span class="old-price">${money(product.oldPrice)}</span></div><p>${escapeHtml(product.description)}</p><button class="add-button" data-add-detail="${product.id}">Add to Cart</button><button type="button" class="text-button" data-wish-detail="${product.id}">${state.wishlist.includes(product.id) ? "♥ Saved to wishlist" : "♡ Add to wishlist"}</button></div>
           </div></div>
         </section>`;
